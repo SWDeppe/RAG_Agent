@@ -1,17 +1,24 @@
-# Welcome to MkDocs
+# RAG Agent
 
-For full documentation visit [mkdocs.org](https://www.mkdocs.org).
+A Retrieval-Augmented Generation system that answers natural-language questions
+about the [vLLM](https://github.com/vllm-project/vllm) codebase.
 
-## Commands
+It indexes the vLLM source tree (Python + Markdown), retrieves the most
+relevant snippets for a question using a lexical search engine, and generates
+a grounded answer with a small local language model (`Qwen/Qwen3-0.6B`).
 
-* `mkdocs new [dir-name]` - Create a new project.
-* `mkdocs serve` - Start the live-reloading docs server.
-* `mkdocs build` - Build the documentation site.
-* `mkdocs -h` - Print help message and exit.
+## Pipeline at a glance
 
-## Project layout
+```
+Corpus (vllm-0.10.1) --> Chunking (code | markdown) --> Index (BM25-style)
+    --> Retrieve top-k --> Build context --> Generate answer (Qwen3-0.6B)
+```
 
-    mkdocs.yml    # The configuration file.
-    docs/
-        index.md  # The documentation homepage.
-        ...       # Other markdown pages, images and other files.
+See [Architecture](architecture.md) for the full breakdown, [Chunking
+strategy](chunking.md) for how source files are split, [Retrieval](retrieval.md)
+for how search results are ranked, and [Usage](usage.md) for the CLI commands.
+
+!!! note
+    This project started as a school assignment (42's RAG curriculum). This
+    documentation site covers the engineering decisions in more depth than
+    the assignment README, for anyone browsing the code on GitHub.
