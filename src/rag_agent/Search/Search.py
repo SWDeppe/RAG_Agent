@@ -1,10 +1,11 @@
 from ..Index.Index import Index
 import numpy as np
+import re
 
 class Searcher:
     @staticmethod
     def search(query: str, k: int, indexer: Index):
-        terms = query.split()
+        terms = re.findall(r"[a-z0-9]+", query.lower())
         scores: dict[int, float] = {}
         for term in terms:
             tf = indexer.tfs.get(term)

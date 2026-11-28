@@ -1,5 +1,6 @@
 from ..Index.Index import Index
 from ..Search.Search import Searcher
+from ..Answer.Answer import Answer
 from pathlib import Path
 
 class CLI:
@@ -12,15 +13,27 @@ class CLI:
         indexer.index(Path("data/raw"))
         return indexer
 
-    def search(self, query: str, k: int) -> None:
+    def search(self, query: str, k: int) -> list[tuple[str, int, int]]:
         indexer = self.index()
-        print(Searcher.search(query, k, indexer))
+        chunks = Searcher.search(query, k, indexer)
+        vals: list[tuple[str, int, int]] = []
+        for chunk_id in chunks:
+            vals.append(indexer.chunk_ids[chunk_id])
+        return vals
 
     def search_dataset(self) -> None:
         raise NotImplementedError
 
-    def answer(self) -> None:
-        raise NotImplementedError
+    def answer(self, query: str, k: int) -> None:
+        parts = self.search(query, k)
+        ans = Answer()
+        context: list[str] = []
+        print(parts)
+        for part in parts:
+            with open(part[0]) as f:
+                text = f.read()    
+            context.append(text[part[1]:part[2]])
+        ans.answer(query, context)
 
     def answer_dataset(self) -> None:
         raise NotImplementedError
