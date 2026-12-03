@@ -1,3 +1,9 @@
 vllm-0.10.1/*
 moulinette/*
 datasets_public/*
+data/
+site/
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/

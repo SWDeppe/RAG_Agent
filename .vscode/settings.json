@@ -1,3 +1,4 @@
 {
-    "cmake.sourceDirectory": "/home/swann/Documents/school/42/RAG_Agent/vllm-0.10.1"
+    "python-envs.defaultEnvManager": "ms-python.python:venv",
+    "cmake.sourceDirectory": "/home/swann/Documents/school/42/RAG_Agent/data/raw/vllm-0.10.1"
 }
