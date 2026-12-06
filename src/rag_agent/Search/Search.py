@@ -2,6 +2,7 @@ from ..Index.Index import Index
 import numpy as np
 import re
 
+
 class Searcher:
     @staticmethod
     def search(query: str, k: int, indexer: Index):
@@ -11,7 +12,7 @@ class Searcher:
             tf = indexer.tfs.get(term)
             if tf is None:
                 continue  # terme absent du corpus, on ignore
-            idf = Searcher.IDF(term, indexer.nb_docs, len(tf))
+            idf = Searcher.IDF(indexer.nb_docs, len(tf))
             for chunk_id, tf_value in tf.items():
                 scores[chunk_id] = scores.get(chunk_id, 0.0) + tf_value * idf
         ret: list[int] = []
@@ -19,11 +20,10 @@ class Searcher:
 
         for i in range(min(len(sscores), k)):
             ret.append(sscores[i][0])
-        
+
         return ret
 
-
-
     @staticmethod
-    def IDF(term: str, nb_docs: int, nb_docs_with_t: int) -> float:
-        return np.log((nb_docs - nb_docs_with_t + 0.5) / (nb_docs_with_t + 0.5))
+    def IDF(nb_docs: int, nb_docs_with_t: int) -> float:
+        return np.log((nb_docs - nb_docs_with_t + 0.5)
+                      / (nb_docs_with_t + 0.5))
