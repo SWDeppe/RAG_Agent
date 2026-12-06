@@ -21,6 +21,8 @@ class CLI:
     def index(self, max_chunck_size: int = 2000) -> None:
         """Ingest data/raw/ and build the index under data/processed/"""
         indexer = Index(max_chunck_size)
+        if not Path("data/raw").exists():
+            raise ValueError("No data found")
         indexer.index(Path("data/raw"))
         IO.Oindex(INDEX_PATH, indexer)
 

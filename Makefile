@@ -1,11 +1,15 @@
 NAME := rag-against-the-machine
 UV ?= uv
 
+HF_HOME := /goinfre/$$USER/.SWDeppeRagAgent/HF/
+TMPDIR := /goinfre/$(USER)/.SWDeppeRagAgent/tmp
+
 .PHONY: $(NAME) install run debug clean lint lint-strict
 
-$(NAME): install | run
+$(NAME): install
 
 install:
+	mkdir -p $(HF_HOME) $(TMPDIR)
 	$(UV) sync
 
 run:

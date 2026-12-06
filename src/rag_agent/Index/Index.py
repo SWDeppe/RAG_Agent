@@ -137,8 +137,10 @@ class Index:
         # make the md chuncking
         chunks += self.chunk_md(files)
         # make the avg
-
-        self.avg_doc_length = self.length / len(chunks)
+        if (len(chunks) != 0):
+            self.avg_doc_length = self.length / len(chunks)
+        else:
+            raise ValueError("No file found in data/raw")
         self.nb_docs = len(chunks)
 
         # ingest the chunks
