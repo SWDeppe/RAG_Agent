@@ -22,9 +22,12 @@ uv run python -m src <command> [options]
 | `index` | done | Ingest `data/raw/` and build the index |
 | `search` | done | Return the top-k sources for a single query |
 | `answer` | done | Answer a single query using the retrieved context |
-| `search_dataset` | in progress | Run search over a whole dataset of questions |
-| `answer_dataset` | in progress | Generate answers for a whole dataset |
-| `evaluate` | in progress | Compute recall@k against a ground-truth dataset |
+| `search_dataset` | done | Run search over a whole dataset of questions, write a `StudentSearchResults` JSON |
+| `answer_dataset` | done | Generate answers for a whole dataset, write a `StudentSearchResultsAndAnswer` JSON |
+| `evaluate` | not implemented | Compute recall@k against a ground-truth dataset |
+
+See [Project status](status.md) for what's left before the mandatory part is
+fully validated.
 
 ### Example
 

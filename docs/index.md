@@ -16,7 +16,9 @@ Corpus (vllm-0.10.1) --> Chunking (code | markdown) --> Index (BM25-style)
 
 See [Architecture](architecture.md) for the full breakdown, [Chunking
 strategy](chunking.md) for how source files are split, [Retrieval](retrieval.md)
-for how search results are ranked, and [Usage](usage.md) for the CLI commands.
+for how search results are ranked, [Usage](usage.md) for the CLI commands, and
+[Project status](status.md) for what currently works versus what's still
+broken or unimplemented.
 
 !!! note
     This project started as a school assignment (42's RAG curriculum). This

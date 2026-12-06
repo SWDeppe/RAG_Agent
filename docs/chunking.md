@@ -20,10 +20,12 @@ than an arbitrary slice that can cut a definition in half:
 
 ## Markdown (`chunk_md`)
 
-Docs pages are split at heading boundaries (lines starting with `#`), so a
-chunk corresponds to one section rather than a fixed character window. The
-same `max_chunk_size` fallback applies for sections that are too long on
-their own.
+Docs pages are split at top-level heading boundaries (a line starting with a
+single `#`, not `##` or deeper), so a chunk corresponds to one H1 section
+rather than a fixed character window or every subsection. The same
+`max_chunk_size` fallback applies for sections that are too long on their
+own, and the line that triggers the fallback split starts the next chunk
+instead of being dropped.
 
 ## Offsets
 
