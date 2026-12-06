@@ -5,7 +5,7 @@ import re
 
 class Searcher:
     @staticmethod
-    def search(query: str, k: int, indexer: Index):
+    def search(query: str, k: int, indexer: Index) -> list[int]:
         terms = re.findall(r"[a-z0-9]+", query.lower())
         scores: dict[int, float] = {}
         for term in terms:
@@ -25,5 +25,10 @@ class Searcher:
 
     @staticmethod
     def IDF(nb_docs: int, nb_docs_with_t: int) -> float:
-        return np.log((nb_docs - nb_docs_with_t + 0.5)
-                      / (nb_docs_with_t + 0.5))
+        res = np.log((nb_docs - nb_docs_with_t + 0.5)
+                     / (nb_docs_with_t + 0.5))
+        if not isinstance(res, float):
+            raise TypeError(
+                "numpy failed to generate a logarithmic result"
+            )
+        return res

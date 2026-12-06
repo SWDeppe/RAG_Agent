@@ -13,5 +13,5 @@ class StudentSearchResults(BaseModel):
     def from_json(cls, path: str | Path) -> "StudentSearchResults":
         return cls.model_validate_json(Path(path).read_text())
 
-    def logJson(self):
+    def logJson(self) -> str:
         return self.model_dump_json(indent=2)

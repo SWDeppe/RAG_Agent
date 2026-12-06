@@ -14,10 +14,13 @@ class IO:
     @staticmethod
     def Iindex(path: Path) -> Index:
         with open(path, "rb") as f:
-            return pickle.load(f)
+            res = pickle.load(f)
+            if not isinstance(res, Index):
+                raise ValueError("Wrong type in the pickle index")
+            return res
 
     @staticmethod
-    def OSearchDataset(search_res: StudentSearchResults, path: Path):
+    def OSearchDataset(search_res: StudentSearchResults, path: Path) -> None:
         with open(path, "wb") as f:
             pickle.dump(search_res, f)
 

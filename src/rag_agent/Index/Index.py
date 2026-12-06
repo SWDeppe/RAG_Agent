@@ -7,7 +7,7 @@ class Index:
     def __init__(self, max_chunck: int):
         self.max_chunck = max_chunck
         self.scaler = 0.7
-        self.avg_doc_length = 0
+        self.avg_doc_length = 0.0
         self.docs_length = 0
         self.nb_docs = 0
         self.length = 0
@@ -15,7 +15,10 @@ class Index:
         self.terms: dict[int, dict[str, int]] = {}
         self.tfs: dict[str, dict[int, float]] = {}
 
-    def ingest_chunk(self, chunk_id: int, chunk: str, file_name: str):
+    def ingest_chunk(self,
+                     chunk_id: int,
+                     chunk: str,
+                     file_name: str) -> dict[str, float]:
         self.terms[chunk_id] = {}
         terms = re.findall(r"[a-z0-9]+", chunk.lower())
         for term in terms:
@@ -154,7 +157,7 @@ class Index:
            scaler: float,
            doc_length: int,
            avg_doc_lenght: float,
-           doc_length_norm: float):
+           doc_length_norm: float) -> float:
         return term_frequency / (term_frequency + scaler *
                                  (1 - doc_length_norm + doc_length_norm *
                                   (doc_length / avg_doc_lenght)))

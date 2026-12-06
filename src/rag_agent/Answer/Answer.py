@@ -33,4 +33,6 @@ class Answer:
 
         generated = outputs[0][inputs["input_ids"].shape[1]:]
         answer = self.tokenizer.decode(generated, skip_special_tokens=True)
+        if not isinstance(answer, str):
+            raise TypeError("Wrong usage of tokenizer")
         return answer
