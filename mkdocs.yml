@@ -33,7 +33,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Architecture: architecture.md
-  - Chunking strategy: chunking.md
+  - chuncking strategy: chuncking.md
   - Retrieval: retrieval.md
   - Usage: usage.md
   - Project status: status.md

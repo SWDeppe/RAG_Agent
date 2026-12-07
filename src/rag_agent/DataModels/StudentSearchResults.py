@@ -11,7 +11,9 @@ class StudentSearchResults(BaseModel):
 
     @classmethod
     def from_json(cls, path: str | Path) -> "StudentSearchResults":
+        """loads a StudentSearchResults from path and returns it"""
         return cls.model_validate_json(Path(path).read_text())
 
     def logJson(self) -> str:
+        """return a json version of the class as a str"""
         return self.model_dump_json(indent=2)

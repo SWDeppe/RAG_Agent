@@ -10,6 +10,9 @@ $(NAME): install
 
 install:
 	mkdir -p $(HF_HOME) $(TMPDIR)
+	echo "HF_HOME=$(HF_HOME)" > .env
+	echo "TMPDIR=$(TMPDIR)" >> .env
+	export $(cat .env | xargs)
 	$(UV) sync
 
 run:
@@ -21,6 +24,8 @@ debug:
 clean:
 	find . -type d \( -name __pycache__ -o -name .mypy_cache -o -name .pytest_cache \) -prune -exec rm -rf {} +
 	find . -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete
+	rm -rf $(HF_HOME) $(TMPDIR) site/
+
 
 lint:
 	$(UV) run flake8 src/

@@ -10,12 +10,12 @@ a grounded answer with a small local language model (`Qwen/Qwen3-0.6B`).
 ## Pipeline at a glance
 
 ```
-Corpus (vllm-0.10.1) --> Chunking (code | markdown) --> Index (BM25-style)
+Corpus (vllm-0.10.1) --> chuncking (code | markdown) --> Index (BM25-style)
     --> Retrieve top-k --> Build context --> Generate answer (Qwen3-0.6B)
 ```
 
-See [Architecture](architecture.md) for the full breakdown, [Chunking
-strategy](chunking.md) for how source files are split, [Retrieval](retrieval.md)
+See [Architecture](architecture.md) for the full breakdown, [chuncking
+strategy](chuncking.md) for how source files are split, [Retrieval](retrieval.md)
 for how search results are ranked, [Usage](usage.md) for the CLI commands, and
 [Project status](status.md) for what currently works versus what's still
 broken or unimplemented.

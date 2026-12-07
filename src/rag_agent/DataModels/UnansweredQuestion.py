@@ -11,4 +11,5 @@ class UnansweredQuestion(BaseModel):
 
     @classmethod
     def from_json(cls, path: str | Path) -> "UnansweredQuestion":
+        """loads a UnansweredQuestion from path and returns it"""
         return cls.model_validate_json(Path(path).read_text())

@@ -1,7 +1,6 @@
-# import transformersvoi
-
 class Answer:
     def __init__(self) -> None:
+        """"generates an instance of answer"""
         from transformers import AutoTokenizer, AutoModelForCausalLM
         model_name = "Qwen/Qwen3-0.6B"
 
@@ -9,7 +8,7 @@ class Answer:
         self.model = AutoModelForCausalLM.from_pretrained(model_name)
 
     def answer(self, query: str, context: list[str]) -> str:
-        # print(context)
+        """"Returns a LLM response from the query given"""
         context_str = "\n\n---\n\n".join(
             f"{text}" for text in context
         )

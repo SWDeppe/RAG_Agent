@@ -1,7 +1,7 @@
 # Retrieval
 
 Search is a lexical ranking model in the BM25 family: term frequency (TF),
-normalized by chunk length against the corpus average, combined with inverse
+normalized by chunck length against the corpus average, combined with inverse
 document frequency (IDF) so rare, discriminating terms count for more than
 common ones.
 
@@ -20,10 +20,10 @@ would phrase a question about them.
 For source code, the file name is often the most reliable one-line summary
 of what a file is about — more reliable, in practice, than raw term
 frequency in a codebase where the same domain vocabulary repeats across many
-files. Each chunk's indexed terms include the tokens from its file name, with
-an inflated synthetic frequency, so a chunk from `fused_batched_moe.py` gets
+files. Each chunck's indexed terms include the tokens from its file name, with
+an inflated synthetic frequency, so a chunck from `fused_batched_moe.py` gets
 a real edge on a query mentioning "fused batched MoE" even if those exact
-words aren't dense in the chunk's own text.
+words aren't dense in the chunck's own text.
 
 This is a simplified approximation of **BM25F** (the standard multi-field
 extension of BM25, used in real search engines to weight a document's title
@@ -34,6 +34,6 @@ weight.
 ## Ranking
 
 For a query, only the terms that appear in the query are looked up (not the
-whole vocabulary): for each, the chunks containing it get
-`score += TF(term, chunk) * IDF(term)`. Chunks are then sorted by total score
+whole vocabulary): for each, the chuncks containing it get
+`score += TF(term, chunck) * IDF(term)`. chuncks are then sorted by total score
 and the top-k are returned.

@@ -1,18 +1,20 @@
-from ..Index.Index import Index
-from ..Search.Search import Searcher
-from ..Answer.Answer import Answer
 from pathlib import Path
+
 from tqdm import tqdm
-from ..IO.IO import IO
+
+from ..Answer.Answer import Answer
 from ..DataModels import (
-    StudentSearchResults,
+    MinimalAnswer,
     MinimalSearchResults,
     MinimalSource,
-    UnansweredQuestion,
-    MinimalAnswer,
-    StudentSearchResultsAndAnswer,
     RagDataset,
+    StudentSearchResults,
+    StudentSearchResultsAndAnswer,
+    UnansweredQuestion,
 )
+from ..Index.Index import Index
+from ..IO.IO import IO
+from ..Search.Search import Searcher
 
 INDEX_PATH = Path("data/processed/index.json")
 
@@ -32,13 +34,13 @@ class CLI:
             indexer = IO.Iindex(INDEX_PATH)
         except OSError:
             raise RuntimeError("Use index before search")
-        chunks = Searcher.search(query, k, indexer)
+        chuncks = Searcher.search(query, k, indexer)
         sources: list[MinimalSource] = []
-        for chunk_id in chunks:
+        for chunck_id in chuncks:
             sources.append(MinimalSource(
-                file_path=indexer.chunk_ids[chunk_id][0],
-                first_character_index=indexer.chunk_ids[chunk_id][1],
-                last_character_index=indexer.chunk_ids[chunk_id][2]
+                file_path=indexer.chunck_ids[chunck_id][0],
+                first_character_index=indexer.chunck_ids[chunck_id][1],
+                last_character_index=indexer.chunck_ids[chunck_id][2]
             ))
         question = UnansweredQuestion(question=query)
         result = MinimalSearchResults(question_id=question.question_id,
@@ -61,13 +63,13 @@ class CLI:
         dataset = RagDataset.from_json(dataset_path)
         search_results: list[MinimalSearchResults] = []
         for question in tqdm(dataset.rag_questions, desc="search_dataset"):
-            chunks = Searcher.search(question.question, k, indexer)
+            chuncks = Searcher.search(question.question, k, indexer)
             sources: list[MinimalSource] = []
-            for chunk_id in chunks:
+            for chunck_id in chuncks:
                 sources.append(MinimalSource(
-                    file_path=indexer.chunk_ids[chunk_id][0],
-                    first_character_index=indexer.chunk_ids[chunk_id][1],
-                    last_character_index=indexer.chunk_ids[chunk_id][2]
+                    file_path=indexer.chunck_ids[chunck_id][0],
+                    first_character_index=indexer.chunck_ids[chunck_id][1],
+                    last_character_index=indexer.chunck_ids[chunck_id][2]
                 ))
             search_results.append(MinimalSearchResults(
                 question_id=question.question_id,
@@ -141,4 +143,5 @@ class CLI:
         Report your own recall@k against
         a ground-truth dataset, for your own testing.
         """
+        # tested_k = [3, 5, 10]
         raise NotImplementedError
