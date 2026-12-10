@@ -13,8 +13,8 @@ class Searcher:
             if tf is None:
                 continue  # terme absent du corpus, on ignore
             idf = Searcher.IDF(indexer.nb_docs, len(tf))
-            for chunck_id, tf_value in tf.items():
-                scores[chunck_id] = scores.get(chunck_id, 0.0) + tf_value * idf
+            for chunk_id, tf_value in tf.items():
+                scores[chunk_id] = scores.get(chunk_id, 0.0) + tf_value * idf
         ret: list[int] = []
         sscores = sorted(scores.items(), key=lambda x: x[1], reverse=True)
 
