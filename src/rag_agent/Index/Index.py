@@ -1,65 +1,57 @@
 import re
 from pathlib import Path
 
-class ChunkTree:
-    def __init__(self, chunck_size: int, base: str):
-        self.siz = chunck_size
-        self.base = base
-        self.childs: dict
-    
-
-# [hello world]
-# child -> hello| |world
-# 
 
 class Index:
-    """Class representing an index for document chuncks."""
+    """Class representing an index for document chunks."""
 
-    def __init__(self, max_chunck: int):
-        """Initialize the Index object with the maximum chunck size."""
-        if max_chunck <= 0:
-            raise ValueError("max_chunck must be more or equal to 1")
-        self.max_chunck = max_chunck
+    def __init__(self, max_chunk: int):
+        """Initialize the Index object with the maximum chunk size."""
+        if max_chunk <= 0:
+            raise ValueError("max_chunk must be more or equal to 1")
+        self.max_chunk = max_chunk
         self.scaler = 0.7
         self.avg_doc_length = 0.0
         self.docs_length = 0
         self.nb_docs = 0
         self.length = 0
-        self.chunck_ids: list[tuple[str, int, int]] = []
+        self.chunk_ids: list[tuple[str, int, int]] = []
         self.terms: dict[int, dict[str, int]] = {}
         self.tfs: dict[str, dict[int, float]] = {}
 
-    def ingest_chunck(self,
-                      chunck_id: int,
-                      chunck: str,
-                      file_name: str) -> dict[str, float]:
-        """Ingest a document chunck and compute its term frequencies."""
-        self.terms[chunck_id] = {}
-        terms = re.findall(r"[a-z0-9]+", chunck.lower())
+    def ingest_chunk(
+        self, chunk_id: int, chunk: str, file_name: str
+    ) -> dict[str, float]:
+        """Ingest a document chunk and compute its term frequencies."""
+        self.terms[chunk_id] = {}
+        terms = re.findall(r"[a-z0-9]+", chunk.lower())
         for term in terms:
-            self.terms[chunck_id][term] = 1 + self.terms[chunck_id].get(
+            self.terms[chunk_id][term] = 1 + self.terms[chunk_id].get(
                 term, 0)
 
-        FILENAME_BOOST = 10
-        parts = file_name.split('/')
-        file_terms = re.findall(r"[a-z0-9]+", str(parts[:-2]).lower())
+        FILENAME_BOOST = 3
+        parts = file_name.split("/")
+        end = parts[-1]
+        file_terms = re.findall(r"[a-z0-9]+", end.lower())
         # print(str(parts[3:]))
         for term in file_terms:
-            self.terms[chunck_id][term] = (self.terms[chunck_id].get(term, 0)
-                                           + FILENAME_BOOST)
+            self.terms[chunk_id][term] = (
+                self.terms[chunk_id].get(term, 0) + FILENAME_BOOST
+            )
 
         tf: dict[str, float] = {}
-        for term, s in self.terms[chunck_id].items():
-            tf[term] = self.TF(s, self.scaler, len(chunck),
+        for term, s in self.terms[chunk_id].items():
+            tf[term] = self.TF(s, self.scaler, len(chunk),
                                self.avg_doc_length, 1.0)
         return tf
 
-    def chunck_py(self, files: list[Path]) -> list[str]:
-        """chunck Python files into manageable pieces based
+    def chunk_py(self, files: list[Path]) -> list[str]:
+        """chunk Python files into manageable pieces based
         on decorators and function definitions."""
-        chuncks: list[str] = []
+        chunks: list[str] = []
         for file in files:
             with open(file) as f:
+                new = True
                 content = f.read()
                 if not content:
                     continue
@@ -74,175 +66,120 @@ class Index:
 
                 self.length += len(content)
                 spos = 0
-                for chunck in tmp2:
-                    if len(chunck) == 0:
+                for chunk in tmp2:
+                    if len(chunk) == 0:
                         continue
-                    if len(chunck) <= self.max_chunck:
-                        if len(chuncks) != 0 and len(chuncks[-1]) + len(chunck) <= self.max_chunck:
-                            chuncks[-1] += content[spos:spos + len(chunck)]   #.append((str(file), spos,
-                            tup = (self.chunck_ids[-1][0],
-                                   self.chunck_ids[-1][1],
-                                   spos + len(chunck))
-                            self.chunck_ids[-1] = tup
+                    if len(chunk) <= self.max_chunk:
+                        if (
+                         len(chunks) != 0
+                         and not new
+                         and len(chunks[-1]) + len(chunk) <= self.max_chunk
+                        ):
+                            chunks[-1] += content[
+                                spos: spos + len(chunk)
+                            ]
+                            tup = (
+                                self.chunk_ids[-1][0],
+                                self.chunk_ids[-1][1],
+                                spos + len(chunk),
+                            )
+                            self.chunk_ids[-1] = tup
                         else:
-                            chuncks.append(content[spos:spos + len(chunck)])
-                            self.chunck_ids.append((str(file), spos,
-                                                    spos + len(chunck)))
+                            chunks.append(content[spos: spos + len(chunk)])
+                            self.chunk_ids.append(
+                                (str(file), spos, spos + len(chunk))
+                            )
                     else:
-                        # If the chunk is larger than max_chunck, split it
+                        # If the chunk is larger than max_chunk, split it
                         start = spos
-                        while start < spos + len(chunck):
-                            end = min(start + self.max_chunck, spos + len(chunck))
-                            chuncks.append(content[start:end])
-                            self.chunck_ids.append((str(file), start, end))
+                        while start < spos + len(chunk):
+                            end = min(
+                                start + self.max_chunk, spos + len(chunk))
+                            chunks.append(content[start:end])
+                            self.chunk_ids.append((str(file), start, end))
                             start = end
-                    spos += len(chunck)
-                # spos = 0
-                # epos = 0
-                # chunck = ""
-                # keepDef = False
-                # while True:
-                #     line = f.readline()
-                #     if epos - spos + len(line) >= self.max_chunck:
-                #         self.chunck_ids.append((str(file), spos, epos))
-                #         chuncks.append(chunck)
-                #         lengths.append(len(chuncks[-1]))
-                #         self.length += lengths[-1]
-                #         chunck = ""
-                #         spos = epos
-                #     if line == "":
-                #         if chunck:
-                #             self.chunck_ids.append((str(file), spos, epos))
-                #             chuncks.append(chunck)
-                #             lengths.append(len(chuncks[-1]))
-                #             self.length += lengths[-1]
-                #         break
+                    spos += len(chunk)
+                    new = False
 
-                #     if line.lstrip().startswith("@"):
-                #         keepDef = True
-                #         self.chunck_ids.append((str(file), spos, epos))
-                #         chuncks.append(chunck)
-                #         lengths.append(len(chuncks[-1]))
-                #         self.length += lengths[-1]
-                #         chunck = ""
-                #         spos = epos
+        return chunks
 
-                #     elif line.lstrip().startswith("def "):
-                #         if keepDef:
-                #             keepDef = False
-                #         else:
-                #             self.chunck_ids.append((str(file), spos, epos))
-                #             chuncks.append(chunck)
-                #             lengths.append(len(chuncks[-1]))
-                #             self.length += lengths[-1]
-                #             chunck = ""
-                #             spos = epos
-
-                #     chunck += line
-                #     epos += len(line)
-
-        return chuncks
-
-    def chunck_md(self, files: list[Path]) -> list[str]:
-        chuncks: list[str] = []
+    def chunk_md(self, files: list[Path]) -> list[str]:
+        chunks: list[str] = []
+        count = 0
         for file in files:
             with open(file) as f:
+                new = True
                 content = f.read()
                 if not content:
                     continue
                 tmp = re.split(r"(?<=\n)(?=#)", content)
-                while True:
-                    
-                # self.length += len(content)
-                # spos = 0
-                # for chunck in tmp:
-                #     if len(chunck) == 0:
-                #         continue
-                #     if len(chunck) <= self.max_chunck:
-                #         hashts = 0
-                #         while hashts != len(chunck) and chunck[hashts] == '#':
-                #             hashts += 1
-                #         if len(chuncks) != 0 and hashts != 1 and self.chunck_ids[-1][0] == str(file) and len(chuncks[-1]) + len(chunck) <= self.max_chunck and chuncks[-1][hashts - 1] == '#' and chuncks[-1][hashts] != '#':
-                #             print("it happend")
-                #             chuncks[-1] += content[spos:spos + len(chunck)]   #.append((str(file), spos,
-                #             tup = (self.chunck_ids[-1][0],
-                #                    self.chunck_ids[-1][1],
-                #                    spos + len(chunck))
-                #             self.chunck_ids[-1] = tup
-                #         else:
-                #             chuncks.append(content[spos:spos + len(chunck)])
-                #             self.chunck_ids.append((str(file), spos,
-                #                                     spos + len(chunck)))
-                #     else:
-                #         # If the chunk is larger than max_chunck, split it
-                #         start = spos
-                #         while start < spos + len(chunck):
-                #             end = min(start + self.max_chunck, spos + len(chunck))
-                #             chuncks.append(content[start:end])
-                #             self.chunck_ids.append((str(file), start, end))
-                #             start = end
-                #     spos += len(chunck)
-        return chuncks
-
-    # def chunck_md(self, files: list[Path]) -> list[str]:
-    #     chuncks: list[str] = []
-    #     for file in files:
-    #         with open(file) as f:
-    #             content = f.read()
-    #             if not content:
-    #                 continue
-    #             tmp = re.split(r"(?<=\n)(?=#)", content)
-    #             self.length += len(content)
-    #             spos = 0
-    #             for chunck in tmp:
-    #                 if len(chunck) == 0:
-    #                     continue
-    #                 if len(chunck) <= self.max_chunck:
-    #                     hashts = 0
-    #                     while hashts != len(chunck) and chunck[hashts] == '#':
-    #                         hashts += 1
-    #                     if len(chuncks) != 0 and hashts != 1 and self.chunck_ids[-1][0] == str(file) and len(chuncks[-1]) + len(chunck) <= self.max_chunck and chuncks[-1][hashts - 1] == '#' and chuncks[-1][hashts] != '#':
-    #                         print("it happend")
-    #                         chuncks[-1] += content[spos:spos + len(chunck)]   #.append((str(file), spos,
-    #                         tup = (self.chunck_ids[-1][0],
-    #                                self.chunck_ids[-1][1],
-    #                                spos + len(chunck))
-    #                         self.chunck_ids[-1] = tup
-    #                     else:
-    #                         chuncks.append(content[spos:spos + len(chunck)])
-    #                         self.chunck_ids.append((str(file), spos,
-    #                                                 spos + len(chunck)))
-    #                 else:
-    #                     # If the chunk is larger than max_chunck, split it
-    #                     start = spos
-    #                     while start < spos + len(chunck):
-    #                         end = min(start + self.max_chunck, spos + len(chunck))
-    #                         chuncks.append(content[start:end])
-    #                         self.chunck_ids.append((str(file), start, end))
-    #                         start = end
-    #                 spos += len(chunck)
-    #     return chuncks
+                self.length += len(content)
+                spos = 0
+                for chunk in tmp:
+                    if len(chunk) == 0:
+                        continue
+                    if len(chunk) <= self.max_chunk:
+                        hashts = 0
+                        while hashts != len(chunk) and chunk[hashts] == "#":
+                            hashts += 1
+                        if (
+                            len(chunks) != 0
+                            and hashts != 1
+                            and not new
+                            and len(chunks[-1]) +
+                            len(chunk) <= self.max_chunk
+                            and chunks[-1][hashts - 1] == "#"
+                        ):
+                            count += 1
+                            chunks[-1] += content[spos: spos + len(chunk)]
+                            tup = (
+                                str(file),
+                                self.chunk_ids[-1][1],
+                                spos + len(chunk),
+                            )
+                            if tup[1] > tup[2]:
+                                raise RuntimeError("Invalid chunk ID range")
+                            self.chunk_ids[-1] = tup
+                        else:
+                            chunks.append(content[spos: spos + len(chunk)])
+                            self.chunk_ids.append(
+                                (str(file), spos, spos + len(chunk))
+                            )
+                        new = False
+                    else:
+                        # If the chunk is larger than max_chunk, split it
+                        start = spos
+                        while start < spos + len(chunk):
+                            end = min(
+                                start + self.max_chunk, spos + len(chunk))
+                            chunks.append(content[start:end])
+                            self.chunk_ids.append((str(file), start, end))
+                            start = end
+                    spos += len(chunk)
+        print(f"Total merged chunks: {count}")
+        return chunks
 
     def index(self, path: Path) -> dict[str, dict[int, float]]:
         """Index all Python and Markdown files in the given path."""
         # get all the py files
         files = list(path.rglob("*.py"))
-        # make the py chuncking
-        chuncks = self.chunck_py(files)
+        # make the py chunking
+        chunks = self.chunk_py(files)
         # get all the md files
         files = list(path.rglob("*.md"))
-        # make the md chuncking
-        chuncks += self.chunck_md(files)
+        files += list(path.rglob("*.txt"))
+        # make the md chunking
+        chunks += self.chunk_md(files)
         # make the avg
-        if (len(chuncks) != 0):
-            self.avg_doc_length = self.length / len(chuncks)
+        if len(chunks) != 0:
+            self.avg_doc_length = self.length / len(chunks)
         else:
             raise ValueError("No file found in data/raw")
-        self.nb_docs = len(chuncks)
+        self.nb_docs = len(chunks)
 
-        # ingest the chuncks
-        for id, chunck in enumerate(chuncks):
-            tf = self.ingest_chunck(id, chunck, self.chunck_ids[id][0])
+        # ingest the chunks
+        for id, chunk in enumerate(chunks):
+            tf = self.ingest_chunk(id, chunk, self.chunk_ids[id][0])
             for term in tf:
                 if term in self.tfs:
                     self.tfs[term][id] = tf[term]
@@ -252,11 +189,16 @@ class Index:
         return self.tfs
 
     @staticmethod
-    def TF(term_frequency: int,
-           scaler: float,
-           doc_length: int,
-           avg_doc_lenght: float,
-           doc_length_norm: float) -> float:
-        return term_frequency / (term_frequency + scaler *
-                                 (1 - doc_length_norm + doc_length_norm *
-                                  (doc_length / avg_doc_lenght)))
+    def TF(
+        term_frequency: int,
+        scaler: float,
+        doc_length: int,
+        avg_doc_lenght: float,
+        doc_length_norm: float,
+    ) -> float:
+        return term_frequency / (
+            term_frequency
+            + scaler
+            * (1 - doc_length_norm + doc_length_norm
+               * (doc_length / avg_doc_lenght))
+        )
